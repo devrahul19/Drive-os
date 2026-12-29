@@ -15,13 +15,10 @@ export interface AppIconSpec {
 export function AppIcon({
   spec,
   index,
-  installed,
   onClick,
 }: {
   spec: AppIconSpec;
   index: number;
-  /** false = the target app isn't on this device (dimmed; tapping opens its web page instead). */
-  installed?: boolean | null;
   onClick: (e: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const Icon = spec.icon;
@@ -34,7 +31,7 @@ export function AppIcon({
           onClick(e);
         }}
         aria-label={spec.label}
-        className={`press flex w-full flex-col items-center gap-2 outline-none ${installed === false ? 'opacity-60' : ''}`}
+        className={`press flex w-full flex-col items-center gap-2 outline-none`}
       >
         <span
           className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-tile border border-white/25"

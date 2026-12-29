@@ -3,7 +3,3 @@ dist
 *.local
 .DS_Store
 
-build
-Payload
-*.ipa
-*.apk

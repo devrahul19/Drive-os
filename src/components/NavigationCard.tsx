@@ -23,7 +23,7 @@ export function NavigationCard({ onSearch, onOpenSettings }: Props) {
     }
     haptic.tap();
     addRecent(dest);
-    void openLink(mapLinks.directions(settings.navProvider, dest));
+    openLink(mapLinks.directions(settings.navProvider, dest));
   };
 
   return (

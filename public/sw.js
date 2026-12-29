@@ -6,7 +6,7 @@
  *    the app handles its own caching for those.
  * Bump CACHE_VERSION to force clients to drop old caches.
  */
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE = `drive-os-${CACHE_VERSION}`;
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

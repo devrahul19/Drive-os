@@ -1,87 +1,54 @@
 # DRIVE OS
 
-A glass-UI driving dashboard for **iPhone and Android**, built with React + TypeScript + Vite + Tailwind and
-packaged as native apps with **Capacitor**. The same code also still runs as a web app / PWA.
+A glass-UI driving dashboard that runs as an installable **web app (PWA)** on iPhone and Android.
+React + TypeScript + Vite + Tailwind CSS + Lucide. No Xcode, no Android Studio, no app store.
 
-## What's inside
+## Features
+- **Look & feel:** glassmorphism over an animated wallpaper, glossy app tiles, staggered entrance, zoom-from-icon screen transitions, spring press feedback, cold-start boot animation (toggle in Settings).
+- **Dashboard:** live clock, weather (Open-Meteo), live GPS speed + heading, battery chip (Android Chrome), offline indicator, navigation card, music card, app grid.
+- **Navigation:** hands off to Apple Maps / Google Maps / Waze (turn-by-turn happens in those apps); nearby search; Home / Work; recents.
+- **Music:** launch Apple Music (iOS) or YouTube Music (Android) and Spotify.
+- **Phone:** dial pad, favourites, one-tap calling.
+- **Siri / Google Assistant:** setup steps and example commands.
+- **PWA:** standalone full screen, offline app shell, keeps the screen awake (iOS 16.4+ / Android Chrome), safe-area aware, portrait + landscape.
 
-| | |
-| --- | --- |
-| Look & feel | Glassmorphism over an animated wallpaper, glossy app tiles, staggered entrance, zoom-from-icon screen transitions, spring press feedback, cold-start boot animation |
-| Dashboard | Live clock, weather (Open-Meteo), live **speed + heading** (GPS), battery + offline chips, navigation card, music card, app grid |
-| iOS app | Apple Maps / Google Maps / Waze, Apple Music, Spotify, Phone dialer, Siri guidance |
-| Android app | Google Maps / Waze, YouTube Music, Spotify, Phone dialer, Google Assistant guidance; can be set as the **Home app** (launcher) |
-| Native-only extras | Real **Contacts browser** (tap to call), **installed-app detection** (missing apps are dimmed), haptics, immersive full screen, screen kept awake, Android back button |
-
-## Get installable apps (no Mac, no Android Studio)
-
-1. Create a GitHub repo and push this folder as its root.
-2. Open **Actions → Build DRIVE OS apps → Run workflow** (it also runs on every push to `main`).
-3. When it finishes, download the artifacts:
-   - **DriveOS-debug.apk** → copy to your Android phone, open it, allow "install unknown apps". Done.
-   - **DriveOS-unsigned.ipa** → install on iPhone with **Sideloadly** or **AltStore** (Windows/macOS) using your Apple ID.
-     A free Apple ID's install expires after 7 days (re-install to renew). A paid Apple Developer account ($99/yr)
-     gives TestFlight builds that last 90 days.
-
-The workflow is `.github/workflows/build-apps.yml`.
-
-> **Not verified on real devices yet.** The web UI was tested in a browser (iPhone- and Android-sized, portrait and
-> landscape). The native builds are produced by the cloud workflow; this was authored on a machine without an Android
-> SDK and with an incomplete Xcode install, so the first cloud run is the first real native build. If it fails, the
-> log in the Actions tab says why.
-
-## Develop
-
+## Run locally
 ```bash
 npm install
-npm run dev          # browser, http://localhost:5173
-npm run build        # typecheck + production web build
-npm run assets       # regenerate PWA + native icons/splash from scripts/generate-icons.mjs
-npm run sync         # build web + copy into android/ and ios/ (npx cap sync)
-npm run android:apk  # local APK (needs JDK 21 + Android SDK)
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + production build into dist/
+npm run preview    # serve the production build (service worker runs here)
+npm run icons      # regenerate the PWA icons
 ```
 
-Local iOS builds need Xcode on a Mac; the cloud workflow exists so you don't.
+## Deploy (free, automatic)
+This repo includes `.github/workflows/deploy-pages.yml`.
+1. Push to GitHub (branch `main`).
+2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. The workflow publishes the site; your URL is `https://<username>.github.io/<repo-name>/`.
 
-## Project layout
+Any static host also works (Cloudflare Pages, Netlify, Vercel): build command `npm run build`, output `dist`.
+The build uses relative paths, so it works at a domain root or a sub-path.
 
+## Install on your phone
+HTTPS is required for installing, location and the service worker; the GitHub Pages URL is HTTPS.
+- **iPhone:** open the URL in **Safari** → Share → **Add to Home Screen**.
+- **Android:** open in **Chrome** → menu → **Install app** / **Add to Home screen**.
+Launch it from the Home Screen for full screen. Allow Location when asked (or pick a city in Settings).
+
+## Limits of a web app
+- Can't hide the iPhone status bar / home indicator, and can't replace the home screen.
+- Navigation and music are hand-offs: no turn-by-turn inside DRIVE OS, and the play/pause/next buttons are placeholders (browsers can't control other apps' playback).
+- Can't start Siri / Assistant, read contacts (iOS), or vibrate on iPhone.
+- iOS clears a web app's local data if it's unused for several weeks; settings may need re-entering.
+
+## Layout
 ```
-drive-os/
-├── src/
-│   ├── platform/     iOS/Android/web abstraction: launch, haptics, location, contacts, battery, system shell
-│   ├── lib/          links (URL schemes & intents), weather, format, storage, origin
-│   ├── hooks/        settings, toast, clock, weather, speed, wake lock, environment
-│   ├── components/   Wallpaper, AppIcon, Clock, WeatherCard, NavigationCard, MusicCard, SystemChips, BootScreen, Panel
-│   └── views/        Home, Navigation, Music, Phone, Contacts, Siri/Assistant, Settings
-├── android/ · ios/   native projects (generated by Capacitor, then configured — commit them)
-├── public/           PWA manifest, service worker, web icons
-├── assets/           icon + splash source art for native icons
-└── .github/workflows/build-apps.yml
+src/
+  platform/    flavor detection (iOS/Android), haptics, location, battery
+  lib/         links (URL schemes), weather, format, storage, origin
+  hooks/       settings, toast, clock, weather, speed, wake lock, environment
+  components/  Wallpaper, AppIcon, Clock, WeatherCard, NavigationCard, MusicCard, SystemChips, BootScreen, Panel
+  views/       Home, Navigation, Music, Phone, Siri/Assistant, Settings
+public/        manifest.json, sw.js, icons
 ```
-
-Native configuration worth knowing:
-- `ios/App/App/Info.plist`: permission texts, `LSApplicationQueriesSchemes` (so iOS lets us check if Google Maps / Spotify / Waze are installed).
-- `android/app/src/main/AndroidManifest.xml`: permissions, `<queries>` (Android 11+ app visibility), and the optional **HOME launcher** intent filter.
-- `capacitor.config.ts`: app id `app.driveos.dashboard` — change it before publishing anywhere.
-
-## Making DRIVE OS your Android home screen (optional)
-Settings → Apps → Default apps → **Home app** → DRIVE OS. Switch back the same way. The Android back/home gestures
-then land on the dashboard.
-
-## What it cannot do (honest limits)
-- **Navigation** is handed off to Maps/Waze; it doesn't do turn-by-turn itself.
-- **Music**: track info and play/pause/next are placeholders. Neither iOS nor Android lets a third-party app read or
-  control another music app's playback without OS-specific native code (see roadmap). The buttons say so when tapped.
-- **Siri / Google Assistant** can't be triggered by an app; the screen explains how to enable the hands-free wake word.
-- **iOS**: apps can't hide the home indicator or replace the home screen. The Android launcher mode is the closest
-  thing to "an OS", and only Android allows it.
-- Free-Apple-ID sideloads expire after 7 days; unsigned `.ipa` files can't be installed without re-signing.
-
-## Roadmap
-1. **Now-Playing + real controls**: iOS via a small Swift Capacitor plugin around `MPMusicPlayerController` (Apple Music only);
-   Android via a Kotlin plugin using `MediaSessionManager` + Notification Access (covers Spotify, YouTube Music, etc.).
-2. In-app map (MapKit / Google Maps SDK) with ETA and lane-level UI.
-3. Android Auto / CarPlay templates (CarPlay needs an Apple-approved entitlement).
-4. Installed-apps launcher grid on Android (`PackageManager`) so the home screen can show *every* app.
-5. Store release: change the app id, add signing secrets to the workflow, ship via TestFlight / Play Console.
-# Drive-os

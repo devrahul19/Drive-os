@@ -1,13 +1,11 @@
-import { AppLauncher } from '@capacitor/app-launcher';
 import type { MapProvider } from '../types';
-import { flavor, isNative } from '../platform';
+import { flavor } from '../platform';
 
 /**
  * Deep links into real apps — iOS and Android aware.
  *
- * Native app: opened through the OS (URL schemes on iOS, package names / intents on Android) and we can
- * ask the OS whether the target is installed. Web/PWA: same links via window.location, no install check.
- * If the app didn't take over, the https `fallback` is used.
+ * A web app can't embed other apps; it hands off through URL schemes (and https universal links). If the app
+ * didn't take over (not installed, or the OS declined), the https `fallback` is opened instead.
  */
 const q = encodeURIComponent;
 
@@ -25,11 +23,9 @@ export const mapLinks = {
       case 'waze':
         return { url: `waze://?q=${d}&navigate=yes`, fallback: `https://waze.com/ul?q=${d}&navigate=yes` };
       case 'google':
-        return flavor === 'android' && isNative
-          ? { url: `google.navigation:q=${d}&mode=d`, fallback: `https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=driving` }
-          : flavor === 'ios'
-            ? { url: `comgooglemaps://?daddr=${d}&directionsmode=driving`, fallback: `https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=driving` }
-            : { url: `https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=driving` };
+        return flavor === 'ios'
+          ? { url: `comgooglemaps://?daddr=${d}&directionsmode=driving`, fallback: `https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=driving` }
+          : { url: `https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=driving` };
     }
   },
   search(provider: MapProvider, query: string): Link {
@@ -40,11 +36,9 @@ export const mapLinks = {
       case 'waze':
         return { url: `waze://?q=${s}`, fallback: `https://waze.com/ul?q=${s}` };
       case 'google':
-        return flavor === 'android' && isNative
-          ? { url: `geo:0,0?q=${s}`, fallback: `https://www.google.com/maps/search/?api=1&query=${s}` }
-          : flavor === 'ios'
-            ? { url: `comgooglemaps://?q=${s}`, fallback: `https://www.google.com/maps/search/?api=1&query=${s}` }
-            : { url: `https://www.google.com/maps/search/?api=1&query=${s}` };
+        return flavor === 'ios'
+          ? { url: `comgooglemaps://?q=${s}`, fallback: `https://www.google.com/maps/search/?api=1&query=${s}` }
+          : { url: `https://www.google.com/maps/search/?api=1&query=${s}` };
     }
   },
   open(provider: MapProvider): Link {
@@ -54,24 +48,17 @@ export const mapLinks = {
       case 'waze':
         return { url: 'waze://', fallback: 'https://waze.com/' };
       case 'google':
-        return flavor === 'android' && isNative
-          ? { url: 'com.google.android.apps.maps', fallback: 'https://maps.google.com/' }
-          : flavor === 'ios'
-            ? { url: 'comgooglemaps://', fallback: 'https://maps.google.com/' }
-            : { url: 'https://maps.google.com/' };
+        return flavor === 'ios' ? { url: 'comgooglemaps://', fallback: 'https://maps.google.com/' } : { url: 'https://maps.google.com/' };
     }
   },
 };
-
-const androidNative = flavor === 'android' && isNative;
 
 export const musicLinks = {
   /** Apple Music on iOS; YouTube Music is the stock music app on most Android phones. */
   primary: (flavor === 'ios'
     ? { url: 'music://', fallback: 'https://music.apple.com/' }
-    : { url: androidNative ? 'com.google.android.apps.youtube.music' : 'https://music.youtube.com/', fallback: 'https://music.youtube.com/' }) satisfies Link,
-  spotify: { url: androidNative ? 'com.spotify.music' : 'spotify://', fallback: 'https://open.spotify.com/' } satisfies Link,
-  appleMusicOnAndroid: { url: androidNative ? 'com.apple.android.music' : 'https://music.apple.com/', fallback: 'https://music.apple.com/' } satisfies Link,
+    : { url: 'https://music.youtube.com/', fallback: 'https://music.youtube.com/' }) satisfies Link,
+  spotify: { url: 'spotify://', fallback: 'https://open.spotify.com/' } satisfies Link,
 };
 export const primaryMusicName = flavor === 'ios' ? 'Music' : 'YT Music';
 export const primaryMusicLongName = flavor === 'ios' ? 'Apple Music' : 'YouTube Music';
@@ -81,37 +68,8 @@ export const phoneLinks = {
   contacts: { url: 'contacts://' } satisfies Link,
 };
 
-/** Is the app behind this link installed? `null` = can't tell (web). Needs the schemes declared in Info.plist / manifest <queries>. */
-export async function isInstalled(link: Link): Promise<boolean | null> {
-  if (!isNative) return null;
-  try {
-    return (await AppLauncher.canOpenUrl({ url: link.url })).value;
-  } catch {
-    return null;
-  }
-}
-
 /** Hand off to another app. Falls back to the https URL (or `onNoHandler`) if nothing opened. */
-export async function openLink(link: Link, onNoHandler?: () => void): Promise<void> {
-  if (isNative) {
-    try {
-      const r = await AppLauncher.openUrl({ url: link.url });
-      if (r.completed) return;
-    } catch {
-      /* fall through to fallback */
-    }
-    if (link.fallback) {
-      try {
-        await AppLauncher.openUrl({ url: link.fallback });
-        return;
-      } catch {
-        /* fall through */
-      }
-    }
-    onNoHandler?.();
-    return;
-  }
-
+export function openLink(link: Link, onNoHandler?: () => void): void {
   window.location.href = link.url;
   if (!link.fallback && !onNoHandler) return;
   window.setTimeout(() => {

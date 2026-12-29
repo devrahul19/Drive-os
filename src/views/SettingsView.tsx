@@ -3,10 +3,15 @@ import { Check, LocateFixed, Search } from 'lucide-react';
 import { Panel } from '../components/Panel';
 import { useSettings } from '../hooks/useSettings';
 import { isIOS, isStandalone } from '../hooks/useEnvironment';
-import { flavor, isNative } from '../platform';
 import { wakeLockSupported } from '../hooks/useWakeLock';
 import { searchCities } from '../lib/weather';
-import type { WeatherCity } from '../types';
+import type { MapProvider, WeatherCity } from '../types';
+import { flavor } from '../platform';
+
+const navOptions: { value: MapProvider; label: string }[] =
+  flavor === 'ios'
+    ? [{ value: 'apple', label: 'Apple' }, { value: 'google', label: 'Google' }, { value: 'waze', label: 'Waze' }]
+    : [{ value: 'google', label: 'Google' }, { value: 'waze', label: 'Waze' }];
 
 export function SettingsView({ onBack }: { onBack: () => void }) {
   const { settings, update, reset } = useSettings();
@@ -45,9 +50,7 @@ export function SettingsView({ onBack }: { onBack: () => void }) {
             <Segmented
               value={settings.navProvider}
               onChange={(v) => update({ navProvider: v })}
-              options={flavor === 'ios'
-                ? [{ value: 'apple', label: 'Apple' }, { value: 'google', label: 'Google' }, { value: 'waze', label: 'Waze' }]
-                : [{ value: 'google', label: 'Google' }, { value: 'waze', label: 'Waze' }]}
+              options={navOptions}
             />
           </Row>
           <TextRow label="Home" value={settings.home} placeholder="Home address" onChange={(v) => update({ home: v })} />
@@ -56,7 +59,6 @@ export function SettingsView({ onBack }: { onBack: () => void }) {
 
         <WeatherLocation city={settings.weatherCity} onChange={(c) => update({ weatherCity: c })} />
 
-        {!isNative && (
         <Group title="Install">
           <div className="px-4 py-3.5 text-[15px] leading-snug">
             {isStandalone() ? (
@@ -70,7 +72,6 @@ export function SettingsView({ onBack }: { onBack: () => void }) {
             )}
           </div>
         </Group>
-        )}
 
         <div className="px-1">
           {confirmReset ? (
@@ -87,7 +88,7 @@ export function SettingsView({ onBack }: { onBack: () => void }) {
               Reset DRIVE OS…
             </button>
           )}
-          <p className="mt-4 text-center text-[12px] text-label-3">DRIVE OS 1.0 · {isNative ? (flavor === 'ios' ? 'iOS app' : 'Android app') : 'Web app'} · Weather by Open-Meteo</p>
+          <p className="mt-4 text-center text-[12px] text-label-3">DRIVE OS 1.0 · Weather by Open-Meteo</p>
         </div>
       </div>
     </Panel>

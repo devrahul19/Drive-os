@@ -16,10 +16,10 @@ export function MusicView({ onBack }: { onBack: () => void }) {
           </div>
           <MusicControls size="lg" />
           <div className="grid grid-cols-2 gap-3">
-            <LargeButton tone="red" onClick={() => void openLink(musicLinks.primary)}>
+            <LargeButton tone="red" onClick={() => openLink(musicLinks.primary)}>
               <Music2 className="h-6 w-6" /> {primaryMusicLongName}
             </LargeButton>
-            <LargeButton tone="green" onClick={() => void openLink(musicLinks.spotify)}>
+            <LargeButton tone="green" onClick={() => openLink(musicLinks.spotify)}>
               <AudioLines className="h-6 w-6" /> Spotify
             </LargeButton>
           </div>

@@ -5,7 +5,6 @@ import { useSettings } from '../hooks/useSettings';
 import { useToast } from '../hooks/useToast';
 import { openLink, phoneLinks } from '../lib/links';
 import { haptic } from '../platform/haptics';
-import { contactsSupported } from '../platform/contacts';
 import { uid } from '../lib/format';
 
 const KEYS = [
@@ -63,22 +62,20 @@ export function PhoneView({ onBack }: { onBack: () => void }) {
               </button>
             ))}
           </div>
-          <LargeButton tone="green" disabled={!number} onClick={() => { haptic.heavy(); void openLink(phoneLinks.call(number)); }}>
+          <LargeButton tone="green" disabled={!number} onClick={() => { haptic.heavy(); openLink(phoneLinks.call(number)); }}>
             <Phone className="h-6 w-6" fill="currentColor" /> Call
           </LargeButton>
         </div>
 
         {/* Favorites + contacts */}
         <div className="flex flex-col gap-4">
-          {!contactsSupported && (
-            <LargeButton
+          <LargeButton
               onClick={() => {
-                void openLink(phoneLinks.contacts, () => toast('iOS wouldn’t open Contacts from here. Use favorites below, or ask Siri: “Call …”.'));
+                openLink(phoneLinks.contacts, () => toast('iOS wouldn’t open Contacts from here. Use favorites below, or ask Siri: “Call …”.'));
               }}
             >
               <BookUser className="h-6 w-6 text-[#ff9f0a]" /> Open Contacts
             </LargeButton>
-          )}
 
           <div>
             <div className="mb-2.5 flex items-center justify-between px-1">
@@ -108,7 +105,7 @@ export function PhoneView({ onBack }: { onBack: () => void }) {
               <ul className="overflow-hidden rounded-2xl glass-2">
                 {settings.favorites.map((f) => (
                   <li key={f.id} className="flex items-center border-b border-white/5 last:border-0">
-                    <button type="button" onClick={() => { haptic.heavy(); void openLink(phoneLinks.call(f.number)); }} className="press flex min-h-[64px] min-w-0 flex-1 items-center gap-3 px-4 text-left">
+                    <button type="button" onClick={() => { haptic.heavy(); openLink(phoneLinks.call(f.number)); }} className="press flex min-h-[64px] min-w-0 flex-1 items-center gap-3 px-4 text-left">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#30d158]">
                         <Phone className="h-5 w-5 text-black" fill="currentColor" />
                       </span>

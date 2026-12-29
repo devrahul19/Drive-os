@@ -4,14 +4,12 @@ import { Home } from './views/Home';
 import { NavigationView } from './views/NavigationView';
 import { MusicView } from './views/MusicView';
 import { PhoneView } from './views/PhoneView';
-import { ContactsView } from './views/ContactsView';
 import { SiriView } from './views/SiriView';
 import { SettingsView } from './views/SettingsView';
 import { BootScreen } from './components/BootScreen';
 import { Wallpaper } from './components/Wallpaper';
 import { useSettings } from './hooks/useSettings';
 import { useWakeLock } from './hooks/useWakeLock';
-import { initNativeShell, onHardwareBack } from './platform/system';
 
 type PanelId = Exclude<ViewId, 'home'>;
 interface Active {
@@ -36,8 +34,6 @@ export default function App() {
   const timer = useRef(0);
   const state = useRef({ active, closing });
   state.current = { active, closing };
-
-  useEffect(() => void initNativeShell(), []);
 
   const open = useCallback((id: ViewId, origin?: Origin) => {
     if (id === 'home') return;
@@ -67,19 +63,6 @@ export default function App() {
     return () => window.removeEventListener('popstate', close);
   }, [close]);
 
-  // Android back button/gesture: close a screen first; from the dashboard it minimises the app.
-  useEffect(
-    () =>
-      onHardwareBack(() => {
-        if (state.current.active && !state.current.closing) {
-          back();
-          return true;
-        }
-        return false;
-      }),
-    [back],
-  );
-
   const origin = active?.origin;
   const originVars = origin ? ({ ['--ox' as string]: `${origin.x}px`, ['--oy' as string]: `${origin.y}px` } as CSSProperties) : undefined;
 
@@ -97,7 +80,6 @@ export default function App() {
           {active.id === 'navigation' && <NavigationView onBack={back} />}
           {active.id === 'music' && <MusicView onBack={back} />}
           {active.id === 'phone' && <PhoneView onBack={back} />}
-          {active.id === 'contacts' && <ContactsView onBack={back} />}
           {active.id === 'siri' && <SiriView onBack={back} />}
           {active.id === 'settings' && <SettingsView onBack={back} />}
         </div>

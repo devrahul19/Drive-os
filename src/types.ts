@@ -1,4 +1,4 @@
-export type ViewId = 'home' | 'navigation' | 'music' | 'phone' | 'contacts' | 'siri' | 'settings';
+export type ViewId = 'home' | 'navigation' | 'music' | 'phone' | 'siri' | 'settings';
 export type MapProvider = 'apple' | 'google' | 'waze';
 export type Units = 'metric' | 'imperial';
 

@@ -33,7 +33,7 @@ export function NavigationView({ onBack }: { onBack: () => void }) {
     if (!destination) return;
     haptic.tap();
     addRecent(destination);
-    void openLink(mapLinks.directions(provider, destination));
+    openLink(mapLinks.directions(provider, destination));
   };
 
   return (
@@ -92,7 +92,7 @@ export function NavigationView({ onBack }: { onBack: () => void }) {
                 <button
                   key={label}
                   type="button"
-                  onClick={() => { haptic.tap(); void openLink(mapLinks.search(settings.navProvider, q)); }}
+                  onClick={() => { haptic.tap(); openLink(mapLinks.search(settings.navProvider, q)); }}
                   className="press flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl glass-2 text-[14px] font-semibold"
                 >
                   <Icon className="h-6 w-6 text-accent" />

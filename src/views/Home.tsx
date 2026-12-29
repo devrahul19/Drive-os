@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { AudioLines, BookUser, Map, MapPinned, Mic, Music2, Navigation, Phone, Settings as SettingsIcon } from 'lucide-react';
 import type { Origin, ViewId } from '../types';
 import { AppIcon, type AppIconSpec } from '../components/AppIcon';
@@ -7,11 +7,10 @@ import { WeatherCard } from '../components/WeatherCard';
 import { NavigationCard } from '../components/NavigationCard';
 import { MusicCard } from '../components/MusicCard';
 import { SystemChips } from '../components/SystemChips';
-import { isInstalled, mapLinks, musicLinks, openLink, primaryMusicName, type Link } from '../lib/links';
+import { mapLinks, musicLinks, openLink, primaryMusicName, type Link } from '../lib/links';
 import { originFrom } from '../lib/origin';
 import { useToast } from '../hooks/useToast';
-import { assistantName, flavor, isNative } from '../platform';
-import { contactsSupported } from '../platform/contacts';
+import { assistantName, flavor } from '../platform';
 
 interface Props {
   ready: boolean;
@@ -24,7 +23,6 @@ export function Home({ ready, openView }: Props) {
   const { toast } = useToast();
   const pager = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
-  const [installed, setInstalled] = useState<Record<string, boolean | null>>({});
 
   useEffect(() => {
     const el = pager.current;
@@ -35,7 +33,7 @@ export function Home({ ready, openView }: Props) {
   }, []);
   const goToPage = (i: number) => pager.current?.scrollTo({ left: i * (pager.current?.clientWidth ?? 0), behavior: 'smooth' });
 
-  const launch = useCallback((link: Link) => void openLink(link), []);
+  const launch = (link: Link) => openLink(link);
 
   const apps: AppEntry[] =
     flavor === 'ios'
@@ -60,38 +58,19 @@ export function Home({ ready, openView }: Props) {
       icon: BookUser,
       from: '#ffc15a',
       to: '#f08a00',
-      run: (e) => {
-        if (contactsSupported) return openView('contacts', originFrom(e));
+      run: () => {
         toast('Opening Contacts…');
-        void openLink({ url: 'contacts://' }, () => toast('iOS wouldn’t open Contacts from a web app. Use Phone favorites, or ask Siri: “Call …”.'));
+        openLink({ url: 'contacts://' }, () => toast('iOS wouldn’t open Contacts from a web app. Use Phone favorites, or ask Siri: “Call …”.'));
       },
     },
     { id: 'assistant', label: assistantName, icon: Mic, from: '#9a8bff', to: '#4b3fe0', run: (e) => openView('siri', originFrom(e)) },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, from: '#b4b4bc', to: '#63636b', run: (e) => openView('settings', originFrom(e)) },
   );
 
-  // Which launchable apps are actually installed (native app only). Re-check when returning to the dashboard.
-  useEffect(() => {
-    if (!isNative) return;
-    let alive = true;
-    const check = async () => {
-      const entries = await Promise.all(apps.filter((a) => a.link).map(async (a) => [a.id, await isInstalled(a.link!)] as const));
-      if (alive) setInstalled(Object.fromEntries(entries));
-    };
-    void check();
-    const onVisible = () => document.visibilityState === 'visible' && void check();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      alive = false;
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const grid = (
     <div className="grid w-full grid-cols-4 content-center gap-x-4 gap-y-4">
       {apps.map((a, i) => (
-        <AppIcon key={a.id} spec={a} index={i + 3} installed={installed[a.id]} onClick={a.run} />
+        <AppIcon key={a.id} spec={a} index={i + 3} onClick={a.run} />
       ))}
     </div>
   );

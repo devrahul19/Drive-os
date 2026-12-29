@@ -1,7 +1,7 @@
 {
   "name": "DRIVE OS",
   "short_name": "DRIVE OS",
-  "description": "A CarPlay-inspired driving dashboard for iPhone and Android.",
+  "description": "A glass-UI driving dashboard for iPhone and Android.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
