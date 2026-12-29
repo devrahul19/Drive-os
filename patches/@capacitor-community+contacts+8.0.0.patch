@@ -1,0 +1,43 @@
+diff --git a/node_modules/@capacitor-community/contacts/Package.swift b/node_modules/@capacitor-community/contacts/Package.swift
+index d6905cd..b785cfe 100644
+--- a/node_modules/@capacitor-community/contacts/Package.swift
++++ b/node_modules/@capacitor-community/contacts/Package.swift
+@@ -3,21 +3,21 @@ import PackageDescription
+ 
+ let package = Package(
+     name: "CapacitorCommunityContacts",
+-    platforms: [.iOS(.v15)],
++    platforms: [.iOS(.v16)],
+     products: [
+         .library(
+             name: "CapacitorCommunityContacts",
+             targets: ["ContactsPlugin"])
+     ],
+     dependencies: [
+-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")
++        .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0")
+     ],
+     targets: [
+         .target(
+             name: "ContactsPlugin",
+             dependencies: [
+-                .product(name: "Capacitor", package: "capacitor-swift-pm"),
+-                .product(name: "Cordova", package: "capacitor-swift-pm")
++                .product(name: "Capacitor", package: "capacitor"),
++                .product(name: "Cordova", package: "capacitor")
+             ],
+             path: "ios/Sources/ContactsPlugin"),
+         .testTarget(
+diff --git a/node_modules/@capacitor-community/contacts/android/build.gradle b/node_modules/@capacitor-community/contacts/android/build.gradle
+index 3f9c6d9..0237d8b 100644
+--- a/node_modules/@capacitor-community/contacts/android/build.gradle
++++ b/node_modules/@capacitor-community/contacts/android/build.gradle
+@@ -30,7 +30,7 @@ android {
+     buildTypes {
+         release {
+             minifyEnabled false
+-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
++            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+         }
+     }
+     lintOptions {

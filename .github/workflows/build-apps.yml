@@ -49,6 +49,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync ios
+      - name: Point the Swift package at Capacitor 9 (CLI still references a repo with no 9.x releases)
+        run: node scripts/fix-ios-spm.mjs
       - name: Build (unsigned) for device
         run: |
           xcodebuild \
